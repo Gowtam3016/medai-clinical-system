@@ -1,0 +1,12 @@
+version: "3.9"
+services:
+  medai:
+    build: .
+    ports:
+      - "8001:8001"
+    volumes:
+      - medai-data:/app
+    restart: unless-stopped
+
+volumes:
+  medai-data:

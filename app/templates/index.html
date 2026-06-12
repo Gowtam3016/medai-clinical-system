@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>MedAI — Medical Recommendation System</title>
+  <meta name="description" content="AI-powered patient management, medicine recommendations, and risk analysis."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">⚕</div>
+    <div class="brand-text"><span class="brand-name">MedAI</span><span class="brand-sub">Clinical System</span></div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <button class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+      <span class="nav-icon">⬡</span><span>Dashboard</span>
+    </button>
+    <button class="nav-item" data-page="patients" onclick="navigate('patients')">
+      <span class="nav-icon">👥</span><span>Patients</span>
+    </button>
+    <button class="nav-item" data-page="suggest" onclick="navigate('suggest')">
+      <span class="nav-icon">💊</span><span>Medicine AI</span>
+    </button>
+    <button class="nav-item" data-page="risk" onclick="navigate('risk')">
+      <span class="nav-icon">📊</span><span>Risk Analysis</span>
+    </button>
+    <button class="nav-item" data-page="medicines" onclick="navigate('medicines')">
+      <span class="nav-icon">🧪</span><span>Medicine DB</span>
+    </button>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="system-status"><span class="status-dot"></span>System Online</div>
+  </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<div class="main-wrapper">
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <h2 class="page-title" id="pageTitle">Dashboard</h2>
+      <span class="page-breadcrumb" id="pageBreadcrumb">Overview</span>
+    </div>
+    <div class="topbar-right">
+      <button class="topbar-btn" onclick="navigate('patients')" id="btnNewPatientTop" title="New Patient">＋ New Patient</button>
+    </div>
+  </header>
+
+  <!-- Pages -->
+  <main class="content" id="mainContent">
+
+    <!-- ══ DASHBOARD ══════════════════════════════════════════════════════════ -->
+    <section class="page active" id="page-dashboard">
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card stat-blue"><div class="stat-icon">👥</div><div><div class="stat-value" id="statPatients">—</div><div class="stat-label">Total Patients</div></div></div>
+        <div class="stat-card stat-green"><div class="stat-icon">🏥</div><div><div class="stat-value" id="statVisits">—</div><div class="stat-label">Total Visits</div></div></div>
+        <div class="stat-card stat-purple"><div class="stat-icon">💊</div><div><div class="stat-value" id="statPrescriptions">—</div><div class="stat-label">Prescriptions</div></div></div>
+        <div class="stat-card stat-red"><div class="stat-icon">⚠️</div><div><div class="stat-value" id="statHighRisk">—</div><div class="stat-label">High Risk Patients</div></div></div>
+      </div>
+      <div class="dash-grid">
+        <div class="card">
+          <div class="card-header"><h3>Recent Patients</h3><button class="btn-link" onclick="navigate('patients')">View All →</button></div>
+          <div id="recentPatients" class="recent-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Quick Actions</h3></div>
+          <div class="quick-actions">
+            <button class="qa-btn" onclick="openNewPatientModal()"><span>👤</span><span>Register Patient</span></button>
+            <button class="qa-btn" onclick="navigate('suggest')"><span>🤖</span><span>Medicine AI</span></button>
+            <button class="qa-btn" onclick="navigate('risk')"><span>📊</span><span>Risk Analysis</span></button>
+            <button class="qa-btn" onclick="navigate('medicines')"><span>🔍</span><span>Medicine DB</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ PATIENTS ══════════════════════════════════════════════════════════ -->
+    <section class="page" id="page-patients">
+      <div class="page-toolbar">
+        <div class="search-box"><span>🔍</span><input type="search" id="patientSearch" placeholder="Search patients by name or phone…" oninput="debounceSearch(this.value)"/></div>
+        <button class="btn-primary" onclick="openNewPatientModal()">＋ Register Patient</button>
+      </div>
+      <div class="patients-grid" id="patientsGrid"></div>
+    </section>
+
+    <!-- ══ PATIENT PROFILE (sub-page) ════════════════════════════════════════ -->
+    <section class="page" id="page-profile">
+      <div class="profile-back"><button class="btn-back" onclick="navigate('patients')">← Back to Patients</button></div>
+      <div class="profile-header" id="profileHeader"></div>
+      <div class="profile-tabs">
+        <button class="ptab active" data-ptab="overview" onclick="switchProfileTab('overview')">Overview</button>
+        <button class="ptab" data-ptab="history" onclick="switchProfileTab('history')">Medical History</button>
+        <button class="ptab" data-ptab="prescriptions" onclick="switchProfileTab('prescriptions')">Prescriptions</button>
+        <button class="ptab" data-ptab="risk" onclick="switchProfileTab('risk')">Risk Analysis</button>
+      </div>
+      <div id="profileContent"></div>
+    </section>
+
+    <!-- ══ MEDICINE AI ════════════════════════════════════════════════════════ -->
+    <section class="page" id="page-suggest">
+      <div class="ai-layout">
+        <div class="card ai-input-card">
+          <div class="card-header"><h3>🤖 Medicine Recommendation AI</h3></div>
+          <div class="form-group">
+            <label>Select Patient</label>
+            <select id="suggestPatientSelect" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label>Symptoms <span class="hint">(comma-separated)</span></label>
+            <textarea id="suggestSymptoms" class="form-control" rows="3" placeholder="e.g. fever, headache, sore throat, cough…"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Diagnosis / Condition</label>
+            <textarea id="suggestDiagnosis" class="form-control" rows="2" placeholder="e.g. hypertension, type 2 diabetes, pneumonia…"></textarea>
+          </div>
+          <button class="btn-primary btn-full" id="btnGetSuggestions" onclick="getSuggestions()">🤖 Get AI Recommendations</button>
+        </div>
+        <div class="card ai-results-card">
+          <div class="card-header"><h3>Recommendations</h3><span id="suggestionCount" class="badge-count"></span></div>
+          <div id="suggestionResults"><div class="empty-ai"><div class="empty-ai-icon">💊</div><p>Enter symptoms and diagnosis to get personalized medicine recommendations.</p></div></div>
+          <div id="suggestionWarnings" class="warnings-box" style="display:none;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ RISK ANALYSIS ══════════════════════════════════════════════════════ -->
+    <section class="page" id="page-risk">
+      <div class="risk-select-bar">
+        <div class="form-group" style="flex:1">
+          <label>Select Patient for Risk Analysis</label>
+          <select id="riskPatientSelect" class="form-control" onchange="loadRiskAnalysis(this.value)">
+            <option value="">— Select a patient —</option>
+          </select>
+        </div>
+      </div>
+      <div id="riskContent"><div class="empty-risk"><div style="font-size:3rem">📊</div><p>Select a patient to view their comprehensive risk analysis report.</p></div></div>
+    </section>
+
+    <!-- ══ MEDICINE DB ════════════════════════════════════════════════════════ -->
+    <section class="page" id="page-medicines">
+      <div class="page-toolbar">
+        <div class="search-box"><span>🔍</span><input type="search" id="medSearch" placeholder="Search medicines by name, class, or indication…" oninput="searchMedicines(this.value)"/></div>
+      </div>
+      <div id="medicineGrid" class="medicine-grid"></div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ══ MODALS ══════════════════════════════════════════════════════════════ -->
+
+<!-- Patient Modal -->
+<div class="modal-overlay" id="patientModal" style="display:none;">
+  <div class="modal modal-lg">
+    <div class="modal-header"><h2 id="patientModalTitle">Register New Patient</h2><button class="modal-close" onclick="closeModal('patientModal')">✕</button></div>
+    <div class="modal-body" style="max-height:70vh;overflow-y:auto;">
+      <input type="hidden" id="editPatientId"/>
+      <div class="form-section-title">Personal Information</div>
+      <div class="form-grid-2">
+        <div class="form-group"><label>Full Name *</label><input type="text" id="pFullName" class="form-control" placeholder="John Doe"/></div>
+        <div class="form-group"><label>Date of Birth *</label><input type="date" id="pDob" class="form-control"/></div>
+        <div class="form-group"><label>Age *</label><input type="number" id="pAge" class="form-control" min="0" max="150"/></div>
+        <div class="form-group"><label>Gender *</label>
+          <select id="pGender" class="form-control"><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select>
+        </div>
+        <div class="form-group"><label>Blood Group</label>
+          <select id="pBloodGroup" class="form-control"><option value="">Unknown</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select>
+        </div>
+        <div class="form-group"><label>Phone</label><input type="text" id="pPhone" class="form-control"/></div>
+        <div class="form-group"><label>Email</label><input type="email" id="pEmail" class="form-control"/></div>
+        <div class="form-group"><label>Emergency Contact</label><input type="text" id="pEmergency" class="form-control"/></div>
+      </div>
+      <div class="form-group"><label>Address</label><textarea id="pAddress" class="form-control" rows="2"></textarea></div>
+
+      <div class="form-section-title">Medical Information</div>
+      <div class="form-group"><label>Known Allergies <span class="hint">(comma-separated)</span></label><input type="text" id="pAllergies" class="form-control" placeholder="e.g. Penicillin, Sulfa, NSAIDs"/></div>
+      <div class="form-group"><label>Chronic Conditions</label><input type="text" id="pChronic" class="form-control" placeholder="e.g. Diabetes, Hypertension, Asthma"/></div>
+      <div class="form-group"><label>Current Medications</label><input type="text" id="pMeds" class="form-control" placeholder="e.g. Metformin 500mg, Amlodipine 5mg"/></div>
+
+      <div class="form-section-title">Risk Factors</div>
+      <div class="checkbox-grid">
+        <label class="checkbox-item"><input type="checkbox" id="pDiabetes"/><span>Diabetes</span></label>
+        <label class="checkbox-item"><input type="checkbox" id="pHypertension"/><span>Hypertension</span></label>
+        <label class="checkbox-item"><input type="checkbox" id="pHeartDisease"/><span>Heart Disease</span></label>
+        <label class="checkbox-item"><input type="checkbox" id="pKidneyDisease"/><span>Kidney Disease</span></label>
+        <label class="checkbox-item"><input type="checkbox" id="pLiverDisease"/><span>Liver Disease</span></label>
+        <label class="checkbox-item"><input type="checkbox" id="pSmoking"/><span>Smoker</span></label>
+        <label class="checkbox-item"><input type="checkbox" id="pAlcohol"/><span>Alcohol Use</span></label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('patientModal')">Cancel</button>
+      <button class="btn-primary" onclick="savePatient()">Save Patient</button>
+    </div>
+  </div>
+</div>
+
+<!-- History Modal -->
+<div class="modal-overlay" id="historyModal" style="display:none;">
+  <div class="modal modal-lg">
+    <div class="modal-header"><h2>Add Medical Visit Record</h2><button class="modal-close" onclick="closeModal('historyModal')">✕</button></div>
+    <div class="modal-body" style="max-height:70vh;overflow-y:auto;">
+      <input type="hidden" id="historyPatientId"/>
+      <div class="form-grid-2">
+        <div class="form-group"><label>Visit Date</label><input type="datetime-local" id="hVisitDate" class="form-control"/></div>
+        <div class="form-group"><label>Doctor Name</label><input type="text" id="hDoctor" class="form-control"/></div>
+        <div class="form-group"><label>Department</label><input type="text" id="hDept" class="form-control" placeholder="e.g. Cardiology"/></div>
+        <div class="form-group"><label>Follow-up Date</label><input type="date" id="hFollowup" class="form-control"/></div>
+      </div>
+      <div class="form-group"><label>Chief Complaint *</label><textarea id="hComplaint" class="form-control" rows="2" placeholder="Main reason for visit…"></textarea></div>
+      <div class="form-group"><label>Symptoms <span class="hint">(comma-separated)</span></label><input type="text" id="hSymptoms" class="form-control" placeholder="fever, headache, chest pain…"/></div>
+      <div class="form-group"><label>Diagnosis</label><input type="text" id="hDiagnosis" class="form-control" placeholder="Clinical diagnosis…"/></div>
+
+      <div class="form-section-title">Vitals</div>
+      <div class="form-grid-3">
+        <div class="form-group"><label>BP Systolic (mmHg)</label><input type="number" id="hBpS" class="form-control"/></div>
+        <div class="form-group"><label>BP Diastolic (mmHg)</label><input type="number" id="hBpD" class="form-control"/></div>
+        <div class="form-group"><label>Heart Rate (bpm)</label><input type="number" id="hHr" class="form-control"/></div>
+        <div class="form-group"><label>Temperature (°C)</label><input type="number" step="0.1" id="hTemp" class="form-control"/></div>
+        <div class="form-group"><label>Weight (kg)</label><input type="number" step="0.1" id="hWeight" class="form-control"/></div>
+        <div class="form-group"><label>SpO₂ (%)</label><input type="number" step="0.1" id="hSpo2" class="form-control"/></div>
+      </div>
+      <div class="form-group"><label>Lab Results / Notes</label><textarea id="hLab" class="form-control" rows="2"></textarea></div>
+      <div class="form-group"><label>Doctor Notes</label><textarea id="hNotes" class="form-control" rows="3"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('historyModal')">Cancel</button>
+      <button class="btn-primary" onclick="saveHistory()">Save Visit Record</button>
+    </div>
+  </div>
+</div>
+
+<!-- Prescription Modal -->
+<div class="modal-overlay" id="prescriptionModal" style="display:none;">
+  <div class="modal modal-lg">
+    <div class="modal-header"><h2>Create Prescription</h2><button class="modal-close" onclick="closeModal('prescriptionModal')">✕</button></div>
+    <div class="modal-body" style="max-height:70vh;overflow-y:auto;">
+      <input type="hidden" id="rxPatientId"/>
+      <div class="form-grid-2">
+        <div class="form-group"><label>Doctor Name</label><input type="text" id="rxDoctor" class="form-control"/></div>
+        <div class="form-group"><label>Diagnosis Summary</label><input type="text" id="rxDiagnosis" class="form-control"/></div>
+      </div>
+      <div class="form-group"><label>Notes</label><textarea id="rxNotes" class="form-control" rows="2"></textarea></div>
+      <div class="form-section-title">Medicines</div>
+      <div id="rxItems"></div>
+      <button class="btn-add-item" onclick="addRxItem()">＋ Add Medicine</button>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('prescriptionModal')">Cancel</button>
+      <button class="btn-primary" onclick="savePrescription()">Issue Prescription</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm -->
+<div class="modal-overlay" id="deleteModal" style="display:none;">
+  <div class="modal modal-sm">
+    <div class="modal-header"><h2>Confirm Delete</h2><button class="modal-close" onclick="closeModal('deleteModal')">✕</button></div>
+    <div class="modal-body"><p id="deleteMsg">Are you sure?</p></div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('deleteModal')">Cancel</button>
+      <button class="btn-danger" id="confirmDeleteBtn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toastContainer" class="toast-container"></div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
